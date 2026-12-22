@@ -20,13 +20,13 @@ __readme__ = "README.md"
 __credits__ = [{"name": "Matthew Martin", "email": "matthewdeanmartin@gmail.com"}]
 __keywords__ = ["pydoc", "html documentation"]
 __license__ = "MIT"
-__requires_python__ = ">=3.10"
+__requires_python__ = ">=3.11"
 __status__ = "4 - Beta"
 __dependencies__ = [
     "docopt-ng>=0.9.0,<1",
     "jinja2>=3.1.4,<4",
     "markdown>=3.5.2,<4",
-    "docutils==0.20.1",
+    "docutils>=0.23.1",
     "tomli>=2.0.1,<3",
     "typing_extensions",
 ]
