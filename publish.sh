@@ -1,1 +1,1 @@
-rm -rf dist && poetry version patch && poetry build && twine upload dist/*.whl
+rm -rf dist && uv build && uvx twine upload dist/*.whl

@@ -40,7 +40,7 @@ jobs:
           cp -R docs/. landing/public/demo/
           find docs -maxdepth 1 -type f ! -name index.html -exec cp -t landing/public {} +
           cp -R rtd_docs/docs_* landing/public/
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: landing/public
   deploy:
