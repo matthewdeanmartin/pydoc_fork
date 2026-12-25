@@ -14,7 +14,7 @@ __all__ = [
 ]
 
 __title__ = "pydoc_fork"
-__version__ = "3.4.0"
+__version__ = "4.0.0"
 __description__ = "Fork of cpython's pydoc module to do just html document generation"
 __readme__ = "README.md"
 __credits__ = [{"name": "Matthew Martin", "email": "matthewdeanmartin@gmail.com"}]

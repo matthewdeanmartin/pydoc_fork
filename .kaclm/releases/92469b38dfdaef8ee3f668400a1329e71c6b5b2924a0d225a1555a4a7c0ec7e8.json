@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "tag": "v4.0.0",
+  "version": "4.0.0",
+  "base_sha": "8f52acf097dada42ca8263f265a6e0fd8a108828",
+  "component": "default",
+  "repository": "matthewdeanmartin/pydoc_fork",
+  "release_id": null,
+  "tag_sha": "",
+  "changelog": "CHANGELOG.md",
+  "version_files": [
+    "pyproject.toml",
+    "pydoc_fork/__about__.py",
+    "uv.lock"
+  ]
+}

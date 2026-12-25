@@ -2727,7 +2727,7 @@ wheels = [
 
 [[package]]
 name = "pydoc-fork"
-version = "3.4.0"
+version = "4.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "docopt-ng" },
