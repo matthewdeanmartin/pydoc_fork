@@ -1,10 +1,9 @@
+import _thread
 import contextlib
 import functools
 import sys
 import threading
 import time
-
-import _thread
 
 from test import support
 

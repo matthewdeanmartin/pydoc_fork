@@ -144,7 +144,8 @@ def module_package_link(module_package_info: tuple[str, str, str, str]) -> str:
     """Make a link for a module or package to display in an index."""
     name, path, ispackage, shadowed = module_package_info
     try:
-        settings.MENTIONED_MODULES.add((resolve(path + "." + name)[0], name))
+        full_name = f"{path}.{name}" if path else name
+        settings.MENTIONED_MODULES.add((resolve(full_name)[0], full_name))
     except (ImportTimeError, ImportError):
         LOGGER.warning("Can't import %s, won't doc", name)
 

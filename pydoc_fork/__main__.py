@@ -1,6 +1,7 @@
 # noinspection PyPep8
 """pydoc_fork
-A fork of pydoc that is optimized for generating html documentation in a CI context
+A fork of pydoc that is optimized for generating html documentation in a CI context.
+Exits with 1 if a requested package could not be documented.
 
 Usage:
   pydoc_fork <package>... [options]
@@ -12,13 +13,13 @@ Options:
   -v --version                 Show version.
   --quiet                      No printing or logging.
   --verbose                    Crank up the logging.
-  --config <config>            pyproject.toml or other toml config.
+  --config <config>            pyproject.toml, other toml file, or folder with a pyproject.toml.
   --theme <theme>              Theme selection (classic, light, dark).
   --project_name <name>        Project name for headings.
   --no_index                   Do not generate an index.html file.
   --document_internals         respect underscore or __all__ private
   --prefer_docs_python_org     link to python.org or generate own stdlib docs
-  -o --output <folder>         where to write files
+  -o --output <folder>         where to write files [default: docs]
 """
 
 # TODO: implement this
@@ -41,7 +42,7 @@ LOGGERS: list[logging.Logger] = []
 def main() -> int:
     """Get the args object from command parameters"""
     arguments = docopt.docopt(__doc__, version=f"pydoc_fork {__version__}")
-    config_path = arguments.get("<config>")
+    config_path = arguments.get("--config")
     if config_path:
         load_config(config_path)
 
@@ -50,7 +51,8 @@ def main() -> int:
 
     # TODO: add lists of packages
     package = arguments["<package>"] or []
-    # quiet = bool(arguments.get("--quiet", False))
+    if arguments.get("--quiet"):
+        logging.getLogger("pydoc_fork").setLevel(logging.CRITICAL + 1)
     if arguments.get("--document_internals"):
         settings.DOCUMENT_INTERNALS = arguments["--document_internals"]
     if arguments.get("--prefer_docs_python_org"):
@@ -79,9 +81,9 @@ def main() -> int:
         package,
         output_folder=output_folder,
     )
-    # # TODO
-    #     print("Don't recognize that command.")
-    #     return -1
+    if settings.FAILED_MODULES:
+        LOGGER.error("Could not document: %s", ", ".join(settings.FAILED_MODULES))
+        return 1
     return 0
 
 

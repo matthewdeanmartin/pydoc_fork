@@ -60,7 +60,7 @@ def test_load_config_reads_supported_values(tmp_path, monkeypatch):
 
 def test_load_config_uses_defaults_when_pyproject_is_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "PREFER_DOCS_PYTHON_ORG", True)
-    monkeypatch.setattr(settings, "DOCUMENT_INTERNALS", False)
+    monkeypatch.setattr(settings, "DOCUMENT_INTERNALS", True)
     monkeypatch.setattr(settings, "SKIP_MODULES", ["custom"])
     monkeypatch.setattr(settings, "ONLY_NAMED_AND_SUBS", True)
     monkeypatch.setattr(settings, "THEME", "dark")
@@ -71,7 +71,7 @@ def test_load_config_uses_defaults_when_pyproject_is_missing(tmp_path, monkeypat
     settings.load_config(str(tmp_path))
 
     assert settings.PREFER_DOCS_PYTHON_ORG is False
-    assert settings.DOCUMENT_INTERNALS is True
+    assert settings.DOCUMENT_INTERNALS is False
     assert settings.SKIP_MODULES == ["typing"]
     assert settings.ONLY_NAMED_AND_SUBS is False
     assert settings.THEME == "classic"

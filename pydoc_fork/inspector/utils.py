@@ -120,21 +120,21 @@ def _find_doc_string(obj: TypeLike) -> str | None:
     return None
 
 
-def _get_own_doc_string(obj: TypeLike) -> str:
+def _get_own_doc_string(obj: TypeLike) -> str | None:
     """Get the documentation string for an object if it is not
-    inherited from its class."""
+    inherited from its class. None means there isn't one."""
     try:
         doc = object.__getattribute__(obj, "__doc__")
         if doc is None:
-            return ""  # null safety
+            return None
         if obj is not type:
             typedoc = type(obj).__doc__
             if isinstance(typedoc, str) and typedoc == doc:
-                return ""  # null safety
+                return None
         return cast(str, doc)
     except AttributeError:
         LOGGER.debug("No docstring for %s", obj)
-        return ""  # null safety
+        return None
 
 
 def _getdoc(the_object: TypeLike) -> str:

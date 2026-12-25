@@ -1,24 +1,28 @@
+---
 name: Python documentation homepage to GitHub Pages
-
 on:
   push:
     branches: [main]
-    paths: ["landing/**", "docs/**", "rtd_docs/docs_*/**", ".github/workflows/pages.yml"]
+    paths:
+      - landing/**
+      - docs/**
+      - rtd_docs/docs_*/**
+      - .github/workflows/pages.yml
   pull_request:
-    paths: ["landing/**", "docs/**", "rtd_docs/docs_*/**", ".github/workflows/pages.yml"]
+    paths:
+      - landing/**
+      - docs/**
+      - rtd_docs/docs_*/**
+      - .github/workflows/pages.yml
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
-
 env:
-  HUGO_VERSION: "0.169.0"
-  HUGO_SHA256: "a20f7da84e0981bebbecc032cc87f0dda2049a844727720aab14e61ce416e5e9"
-
+  HUGO_VERSION: 0.173.1
+  HUGO_SHA256: b3e0fe7eb335d543c22eda01a6c47d8feacf014747f44259fb77aab12d4f1125
 jobs:
   build:
     name: Build
@@ -49,8 +53,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      pages: write # Deploy the built static site to Pages.
-      id-token: write # Authenticate the Pages deployment through OIDC.
+      pages: write  # Deploy the built static site to Pages.
+      id-token: write  # Authenticate the Pages deployment through OIDC.
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

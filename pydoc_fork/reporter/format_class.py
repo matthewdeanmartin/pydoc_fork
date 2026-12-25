@@ -142,8 +142,12 @@ def docclass(
             hr.maybe()
             push(msg)
             for name, _, __, value in ok:
+                shown = value
+                # inspect can list attributes that getattr can't read, so keep the raw value.
+                with contextlib.suppress(Exception):
+                    shown = getattr(the_object, name)
                 base = docother(
-                    getattr(the_object, name),
+                    shown,
                     name,
                     # mod ignored
                 )
@@ -230,7 +234,9 @@ def docclass(
     decl = ""
     try:
         signature = inspect.signature(cast(Any, the_object))
-    except (ValueError, TypeError):
+    except Exception:
+        # Python 3.14+ evaluates annotations here, so a name imported only for
+        # type checking raises NameError. Skip the signature, not the module.
         signature = None
     if signature:
         argument_specification = str(signature)

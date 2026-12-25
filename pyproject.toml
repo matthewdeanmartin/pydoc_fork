@@ -21,10 +21,9 @@ classifiers = [
 ]
 dependencies = [
     "docopt-ng>=0.9.0,<1",
-    "jinja2>=3.1.4,<4",
-    "markdown>=3.5.2,<4",
-    "docutils>=0.23.1",
-    "tomli>=2.0.1,<3",
+    "jinja2>=3.1.6,<4",
+    "markdown>=3.8.1,<4",
+    "docutils>=0.23.1,<1",
     "typing_extensions",
 ]
 
@@ -94,7 +93,6 @@ dev = [
     "pip-audit>=2.7.0",
     "tox>=4.0",
     "tox-uv>=1.0",
-    "gha-update>=0.1.0; python_version >= '3.12'",
     "pyyaml>=6.0",
     "yamlfix>=1.19.0",
     "interrogate>=1.5.0",
@@ -118,7 +116,7 @@ dev = [
     "crosshair-tool>=0.0.80",
     "deptry>=0.20.0",
     "import-linter>=2.0",
-    "keepachangelog-manager-fork>=6.11.1",
+    "keepachangelog-manager-fork>=6.13.0",
 ]
 
 [tool.uv]

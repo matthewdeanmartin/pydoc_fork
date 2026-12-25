@@ -24,9 +24,8 @@ __requires_python__ = ">=3.11"
 __status__ = "4 - Beta"
 __dependencies__ = [
     "docopt-ng>=0.9.0,<1",
-    "jinja2>=3.1.4,<4",
-    "markdown>=3.5.2,<4",
-    "docutils>=0.23.1",
-    "tomli>=2.0.1,<3",
+    "jinja2>=3.1.6,<4",
+    "markdown>=3.8.1,<4",
+    "docutils>=0.23.1,<1",
     "typing_extensions",
 ]

@@ -8,10 +8,11 @@ import logging
 import os
 import os.path
 import pkgutil
+from collections.abc import Iterable, Iterator
 
 from pydoc_fork import settings
 from pydoc_fork.inspector.custom_types import TypeLike
-from pydoc_fork.inspector.module_utils import ImportTimeError
+from pydoc_fork.inspector.module_utils import ImportTimeError, safe_import
 from pydoc_fork.inspector.path_utils import _adjust_cli_sys_path, locate_file
 from pydoc_fork.inspector.utils import describe, resolve
 from pydoc_fork.reporter.format_page import render
@@ -92,14 +93,16 @@ def write_docs_per_module(
 ) -> list[str]:
     """Write out HTML documentation for all modules in a directory tree."""
 
+    requested = [m for m in modules if m != "."]
     if "." in modules:
-        modules.extend(modules_in_current())
-        modules = [m for m in modules if m != "."]
+        discovered = [m for m in modules_in_current() if m not in requested]
+        modules = requested + discovered
     # This is going to handle filesystem paths, e.g. ./module/submodule.py
     # There will be ANOTHER method to handle MODULE paths, e.g. module.submodule"
     # Attempting to mix these two types is a bad idea.
     written: list[str] = []
     for module in modules:
+        count_before = len(written)
         # file
         if module.lower().endswith(".py"):
             full_path = document_one(module[:-3], output_folder)
@@ -112,6 +115,11 @@ def write_docs_per_module(
             # "." needs to mean pwd... does it?
             full_paths = document_directory(".", output_folder, for_only=module)
             written.extend(full_paths)
+        # Modules found through "." are best effort, only named ones must succeed.
+        if module in requested and len(written) == count_before:
+            settings.FAILED_MODULES.append(module)
+    if not written and not settings.FAILED_MODULES:
+        settings.FAILED_MODULES.append(".")
     # One pass, not ready to walk entire tree.
 
     third_party_written = write_docs_live_module(output_folder, 0, skip_if_written)
@@ -151,21 +159,35 @@ def write_docs_live_module(
     return written
 
 
+def walk_modules(paths: Iterable[str], for_only: str = "", prefix: str = "") -> Iterator[str]:
+    """Yield dotted names of modules under paths, limited to for_only and its submodules.
+
+    Unlike pkgutil.walk_packages, this never imports packages unrelated to for_only,
+    and a package that fails to import is skipped instead of ending the walk.
+    """
+    for _, modname, is_package in pkgutil.iter_modules(paths, prefix):
+        wanted = not for_only or modname == for_only or modname.startswith(for_only + ".")
+        if wanted:
+            yield modname
+        if is_package and (wanted or for_only.startswith(modname + ".")):
+            try:
+                package = safe_import(modname)
+            except ImportTimeError:
+                continue
+            yield from walk_modules(getattr(package, "__path__", []), for_only, modname + ".")
+
+
 def document_directory(
     source_directory: str,
     output_folder: str,
     for_only: str = "",
 ) -> list[str]:
     """Write out HTML documentation for all modules in a directory tree."""
-    package_path = ""
-    # walk packages is why pydoc drags along with it tests folders
     LOGGER.debug("document_directory: Walking packages for %s", source_directory)
 
     full_paths: list[str] = []
-    for _, modname, _ in pkgutil.walk_packages([source_directory], package_path):
-        if not str(modname).startswith(for_only):
-            continue
-        if str(modname).endswith(".__main__") or modname == "__main__":
+    for modname in walk_modules([source_directory], for_only):
+        if modname.endswith(".__main__") or modname == "__main__":
             continue
         LOGGER.debug("document_directory: current module: %s)", modname)
         full_path = document_one(modname, output_folder)
@@ -192,6 +214,8 @@ def process_path_or_dot_name(
         List of successfully documented modules
     """
     LOGGER.debug("process_path_or_dot_name for %s and writing to %s", files, output_folder)
+
+    settings.FAILED_MODULES.clear()
 
     if not os.path.exists(output_folder):
         os.makedirs(output_folder)

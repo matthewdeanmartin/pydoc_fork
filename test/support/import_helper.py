@@ -1,3 +1,4 @@
+import _imp
 import contextlib
 import importlib
 import importlib.util
@@ -5,8 +6,6 @@ import os
 import sys
 import unittest
 import warnings
-
-import _imp
 
 from .os_helper import unlink
 

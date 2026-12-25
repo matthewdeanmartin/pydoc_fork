@@ -7,7 +7,7 @@ from pydoc_fork import settings
 
 def test_process_docopts_applies_optional_cli_settings(tmp_path, monkeypatch):
     arguments = {
-        "<config>": str(tmp_path),
+        "--config": str(tmp_path),
         "<package>": ["example_pkg"],
         "--output": str(tmp_path / "docs"),
         "--document_internals": True,
@@ -18,6 +18,7 @@ def test_process_docopts_applies_optional_cli_settings(tmp_path, monkeypatch):
         "--quiet": False,
         "--verbose": True,
     }
+    monkeypatch.setattr(settings, "FAILED_MODULES", [])
     loaded = []
     processed = []
     original_loggers = {

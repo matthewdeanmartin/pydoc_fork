@@ -14,8 +14,8 @@ class HTMLRepr(Repr):
     def __init__(self) -> None:
         """Some maximums"""
         Repr.__init__(self)
-        self.maximum_list = self.maximum_tuple = 20
-        self.maximum_dict = 10
+        self.maxlist = self.maxtuple = 20
+        self.maxdict = 10
         self.maximum_string = self.maximum_other = 100
 
     @staticmethod

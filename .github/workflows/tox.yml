@@ -23,6 +23,6 @@ jobs:
           allow-prereleases: true
       - uses: astral-sh/setup-uv@v10.4.2
       - name: Install tox + tox-uv
-        run: uv tool install tox --with tox-uv
+        run: uv tool install tox==4.71.1 --with tox-uv==1.40.1
       - name: Run tox
         run: tox -e py

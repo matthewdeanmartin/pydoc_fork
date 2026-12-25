@@ -82,9 +82,9 @@ help:
 	@echo "  import-linter           Enforce import architecture contracts (advisory)"
 	@echo ""
 	@echo "  gha-validate            YAML parse + artifact handoff check + zizmor"
-	@echo "  gha-pin                 Pin GHA action refs to commit SHAs"
-	@echo "  gha-upgrade             Pin + validate (gha-pin then gha-validate)"
-	@echo "  publish-gha             Dispatch the GitHub Actions publish workflow"
+	@echo "  gha-pin                 Lock GHA action refs in actions.lock"
+	@echo "  gha-upgrade             Lock + validate (gha-pin then gha-validate)"
+	@echo "  publish-gha             Dispatch the Prepare Release workflow"
 	@echo ""
 	@echo "  check                   Full local quality gate"
 	@echo "  check-ci                CI quality gate (no formatting mutations)"
@@ -238,19 +238,11 @@ security: bandit audit
 bandit:
 	@$(UV) run bandit -q -c pyproject.toml -r $(PACKAGE)
 
-# PYSEC-2026-3740 (CVE-2026-81726): nltk model-artifact path bypass, no fix yet; same dev-only path.
-# GHSA-p4gq-832x-fm9v / PYSEC-2026-597 (CVE-2026-54293): percent-encoded path
-# traversal in nltk.data.load()/find(), affects nltk<=3.9.4 with no fixed
-# release published to PyPI yet (fix exists only as an unreleased 3.10.0-rc1).
-# nltk is a transitive dev-only dependency pulled in by textstat (a dev/docs
-# tool), which this repo does not call anywhere in its own source or tests, so
-# there is no reachable code path that feeds untrusted input into nltk's
-# resource loader. Safe to ignore until nltk publishes a fixed release.
 audit:
 	@echo "=== uv audit ==="
-	@$(UV) audit --ignore-until-fixed PYSEC-2022-42969 --ignore-until-fixed GHSA-p4gq-832x-fm9v --ignore-until-fixed PYSEC-2026-597 --ignore-until-fixed PYSEC-2026-3740
+	@$(UV) audit
 	@echo "=== pip-audit ==="
-	@$(UV) run pip-audit --ignore-vuln PYSEC-2022-42969 --ignore-vuln GHSA-p4gq-832x-fm9v --ignore-vuln PYSEC-2026-597 --ignore-vuln PYSEC-2026-3740
+	@$(UV) run pip-audit
 
 # ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -334,9 +326,9 @@ gha-validate:
 	@$(UV) run python -c "import pathlib, yaml; [yaml.safe_load(p.read_text(encoding='utf-8')) for p in pathlib.Path('$(GHA_WORKFLOWS)').glob('*.yml')]; print('YAML parse OK')"
 	@$(UV) run python -c "\
 from pathlib import Path; import yaml; \
-data=yaml.safe_load(Path('$(GHA_WORKFLOWS)/publish_to_pypi.yml').read_text(encoding='utf-8')); \
+data=yaml.safe_load(Path('$(GHA_WORKFLOWS)/release.yml').read_text(encoding='utf-8')); \
 build_steps=data['jobs']['build']['steps']; \
-publish_steps=data['jobs']['pypi-publish']['steps']; \
+publish_steps=data['jobs']['publish']['steps']; \
 up=next(s for s in build_steps if s.get('uses','').startswith('actions/upload-artifact@')); \
 down=next(s for s in publish_steps if s.get('uses','').startswith('actions/download-artifact@')); \
 assert up['with']['name']==down['with']['name']=='packages'; \
@@ -345,19 +337,16 @@ print('Artifact handoff OK:', up['uses'], '->', down['uses'])"
 	@uvx zizmor --no-progress --no-exit-codes .
 
 gha-pin:
-	@echo "Pinning GitHub Actions to current commit SHAs"
-	@$(UV) run python -c "import os, subprocess, sys; \
-token=os.environ.get('GITHUB_TOKEN') or subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True).stdout.strip(); \
-assert token, 'Set GITHUB_TOKEN or run: gh auth login'; \
-env=dict(os.environ, GITHUB_TOKEN=token); \
-raise SystemExit(subprocess.run(['gha-update'], env=env).returncode)"
+	@echo "Locking GitHub Actions to commit SHAs in $(GHA_WORKFLOWS)/actions.lock"
+	@gh actions-lock --no-interactive
+	@gh actions-lock --verify
 
 gha-upgrade: gha-pin gha-validate
 	@echo "GitHub Actions upgrade complete"
 
 publish-gha:
-	@echo "Dispatching GitHub Actions publish workflow"
-	gh workflow run publish_to_pypi.yml --ref main
+	@echo "Dispatching Prepare Release; merge its PR, then publish the draft GitHub release"
+	gh workflow run prepare_release.yml --ref main
 
 # ── Clean ─────────────────────────────────────────────────────────────────────
 

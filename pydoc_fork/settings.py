@@ -15,6 +15,8 @@ import tomllib
 LOGGER = logging.getLogger(__name__)
 # pylint: disable=global-statement
 MENTIONED_MODULES: set[tuple[Any, str]] = set()
+FAILED_MODULES: list[str] = []
+"""Modules the user asked for in the current run that produced no documentation"""
 SKIP_MODULES = ["typing"]
 PREFER_DOCS_PYTHON_ORG = False
 DOCUMENT_INTERNALS = False
@@ -53,7 +55,7 @@ def load_config(path: str | None):
     if pairs:
         LOGGER.debug("Found config at %s", path)
     PREFER_DOCS_PYTHON_ORG = pairs.get("PREFER_DOCS_PYTHON_ORG", False)
-    DOCUMENT_INTERNALS = pairs.get("DOCUMENT_INTERNALS", True)
+    DOCUMENT_INTERNALS = pairs.get("DOCUMENT_INTERNALS", False)
     SKIP_MODULES = pairs.get("SKIP_MODULES", ["typing"])
     ONLY_NAMED_AND_SUBS = pairs.get("ONLY_NAMED_AND_SUBS", False)
     THEME = pairs.get("THEME", "classic")
@@ -68,10 +70,11 @@ def load_config(path: str | None):
 
 
 def parse_toml(path_string: str | None) -> dict[str, Any]:
-    """Parse toml"""
+    """Read [tool.pydoc_fork] from a toml file, or from the pyproject.toml in a folder."""
     path = pathlib.Path(os.getcwd()) if not path_string else pathlib.Path(path_string)
-    toml_path = path / "pyproject.toml"
+    toml_path = path if path.is_file() else path / "pyproject.toml"
     if not toml_path.exists():
+        LOGGER.warning("No config found at %s, using defaults", toml_path)
         return {}
     with open(toml_path, "rb") as handle:
         pyproject_toml = tomllib.load(handle)

@@ -67,12 +67,13 @@ def docroutine(
         title = f'<a name="{anchor}"><strong>{name}</strong></a> = {real_link}'
     argument_specification = None
     if inspect.isroutine(the_object):
+        signature: inspect.Signature | None = None
         try:
-            signature: inspect.Signature | None = inspect.signature(the_object)
+            signature = inspect.signature(the_object)
         except RuntimeError as what_happened:
             LOGGER.warning("RuntimeError: %s", what_happened)
         except Exception:
-            signature = None
+            LOGGER.debug("No signature for %s", name)
         if signature:
             argument_specification = str(signature)
             if real_name == "<lambda>":
